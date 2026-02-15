@@ -66,9 +66,30 @@ export async function GET(request: NextRequest) {
   }
 }
 
+function generateOrderNumber(): string {
+  const num = Math.floor(10000 + Math.random() * 90000);
+  return `OB-${num}`;
+}
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
+
+    // Auto-generate order number if not provided (e.g., from public form)
+    let orderNumber = body.orderNumber ?? null;
+    if (!orderNumber) {
+      // Generate a unique order number, retrying if it collides
+      for (let attempt = 0; attempt < 10; attempt++) {
+        const candidate = generateOrderNumber();
+        const existing = await prisma.booking.findFirst({
+          where: { orderNumber: candidate },
+        });
+        if (!existing) {
+          orderNumber = candidate;
+          break;
+        }
+      }
+    }
 
     const booking = await prisma.booking.create({
       data: {
@@ -86,7 +107,7 @@ export async function POST(request: NextRequest) {
         confirmedDate: body.confirmedDate
           ? new Date(body.confirmedDate)
           : null,
-        orderNumber: body.orderNumber ?? null,
+        orderNumber,
         educatorId: body.educatorId ?? null,
         schoolName: body.schoolName,
         schoolPhone: body.schoolPhone ?? null,
