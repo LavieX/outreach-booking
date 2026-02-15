@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Booking {
+  id                  Int       @id @default(autoincrement())
+  googleSheetRow      Int?      @unique
+  status              String    @default("New")
+  programType         String
+  isInternal          Boolean   @default(false)
+  format              String    @default("In-person")
+  gradeLevel          String
+  programDateOption1  DateTime?
+  programDateOption2  DateTime?
+  confirmedDate       DateTime?
+  orderNumber         String?
+
+  educatorId          Int?
+  educator            Educator? @relation(fields: [educatorId], references: [id])
+
+  schoolName          String
+  schoolPhone         String?
+  schoolAddress       String?
+  city                String?
+  zipCode             String?
+  district            String?
+
+  contactName         String
+  contactCell         String?
+  contactEmail        String
+
+  totalSessions       Int       @default(1)
+  session1Start       String?
+  session1End         String?
+  session2Start       String?
+  session2End         String?
+  session3Start       String?
+  session3End         String?
+  session4Start       String?
+  session4End         String?
+  session5Start       String?
+  session5End         String?
+  totalStudents       Int?
+  totalAdults         Int?
+  specialRequests     String?
+
+  adminNotes          String?
+  bookingIssue        String?
+
+  confirmationSentAt  DateTime?
+  followUpSentAt      DateTime?
+  calendarEventId     String?
+
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  emailLogs           EmailLog[]
+}
+
+model Educator {
+  id        Int       @id @default(autoincrement())
+  name      String
+  email     String
+  bookings  Booking[]
+}
+
+model EmailTemplate {
+  id           Int      @id @default(autoincrement())
+  programType  String   @unique
+  templateName String
+  subject      String
+  body         String
+  isFollowUp   Boolean  @default(false)
+  updatedAt    DateTime @updatedAt
+}
+
+model EmailLog {
+  id        Int      @id @default(autoincrement())
+  bookingId Int
+  booking   Booking  @relation(fields: [bookingId], references: [id])
+  type      String
+  sentAt    DateTime @default(now())
+  recipient String
+  subject   String
+}
